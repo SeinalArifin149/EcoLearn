@@ -1,4 +1,3 @@
-import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import PublicLayout from '../layouts/PublicLayout';
 import DashboardLayout from '../layouts/DashboardLayout';
@@ -8,7 +7,7 @@ import PublicRoute from './PublicRoute';
 // Public Pages
 import LandingPage from '../pages/public/LandingPage';
 import LoginPage from '../pages/public/LoginPage';
-import RegisterPage from '../pages/public/RegisterPage';
+import RegistrasiPage from '../pages/public/RegistrasiPage';
 
 // User Pages
 import DashboardPage from '../pages/user/DashboardPage';
@@ -51,7 +50,7 @@ export default function AppRoutes() {
         {/* Only accessible if NOT logged in (redirects to /dashboard if logged in) */}
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/registrasi" element={<RegistrasiPage />} />
         </Route>
       </Route>
 
@@ -84,11 +83,13 @@ export default function AppRoutes() {
       </Route>
 
       {/* Admin Portal Routes (Mobile & Desktop Responsive) */}
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<AdminDashboardPage />} />
-        <Route path="siswa" element={<AdminSiswaPage />} />
-        <Route path="materi" element={<AdminMateriPage />} />
-        <Route path="konfigurasi" element={<AdminConfigPage />} />
+      <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="siswa" element={<AdminSiswaPage />} />
+          <Route path="materi" element={<AdminMateriPage />} />
+          <Route path="konfigurasi" element={<AdminConfigPage />} />
+        </Route>
       </Route>
 
       {/* Fallback */}

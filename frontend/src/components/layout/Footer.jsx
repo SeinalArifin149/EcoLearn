@@ -47,9 +47,6 @@ export default function Footer() {
                 <Link to="/login" className="hover:text-blue-400 transition-colors">Masuk Akun Siswa</Link>
               </li>
               <li>
-                <Link to="/register" className="hover:text-blue-400 transition-colors">Daftar Akun Baru</Link>
-              </li>
-              <li>
                 <span className="text-slate-500 text-xs">Evaluasi: Kuis Bab, Pretest & Posttest</span>
               </li>
             </ul>

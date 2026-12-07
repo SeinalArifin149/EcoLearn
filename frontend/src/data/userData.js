@@ -3,7 +3,7 @@ export const dummyUser = {
   name: 'Budi Santoso',
   username: 'budisantoso',
   email: 'budi@ecolearn.id',
-  role: 'student',
+  role: 'user',
   level: 'Ekonom Muda Level 3',
   levelNumber: 3,
   currentLevelXp: 450,

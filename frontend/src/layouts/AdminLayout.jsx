@@ -9,19 +9,14 @@ import {
   LogOut,
   Smartphone,
   Monitor,
-  GraduationCap,
   ShieldCheck,
   Menu,
   X,
-  ChevronRight,
-  Bell,
-  Sparkles,
-  ArrowLeft
 } from 'lucide-react';
 import EcoLogo from '../components/common/EcoLogo';
 
 export default function AdminLayout() {
-  const { user, logout, switchRole } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -36,14 +31,9 @@ export default function AdminLayout() {
     { to: '/admin/konfigurasi', label: 'Konfigurasi', icon: Settings },
   ];
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
-  };
-
-  const handleSwitchToStudent = () => {
-    switchRole('student');
-    navigate('/dashboard');
   };
 
   const getPageTitle = () => {
@@ -61,7 +51,7 @@ export default function AdminLayout() {
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 font-bold uppercase tracking-wider text-[10px]">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            Admin Panel • SQLi & XSS Protected
+            Admin Panel • Role Verified
           </span>
           <span className="hidden md:inline text-slate-400">
             SMA Negeri 1 EcoLearn
@@ -83,15 +73,6 @@ export default function AdminLayout() {
             <span className="hidden sm:inline">{phoneFrameMode ? 'Tampilan Laptop Penuh' : 'Pratinjau Layar Handphone'}</span>
           </button>
 
-          {/* Beralih ke Portal Siswa */}
-          <button
-            onClick={handleSwitchToStudent}
-            className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] transition-colors flex items-center gap-1"
-            title="Lihat aplikasi dari sudut pandang siswa"
-          >
-            <GraduationCap className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Mode Siswa</span>
-          </button>
         </div>
       </header>
 
@@ -158,17 +139,6 @@ export default function AdminLayout() {
 
             {/* Bottom Actions */}
             <div className="p-3 border-t border-slate-100 space-y-1">
-              <button
-                onClick={handleSwitchToStudent}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-blue-700 hover:bg-blue-50 transition-colors"
-              >
-                <span className="flex items-center gap-2">
-                  <GraduationCap className="w-4 h-4" />
-                  Buka Portal Siswa
-                </span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-
               <button
                 onClick={handleLogout}
                 className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors"
@@ -293,17 +263,6 @@ export default function AdminLayout() {
             </nav>
 
             <div className="pt-3 border-t border-slate-100 space-y-2">
-              <button
-                onClick={() => {
-                  setMobileDrawerOpen(false);
-                  handleSwitchToStudent();
-                }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-50 text-blue-700 font-bold text-xs"
-              >
-                <GraduationCap className="w-4 h-4" />
-                Buka Mode Siswa
-              </button>
-
               <button
                 onClick={handleLogout}
                 className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-rose-600 hover:bg-rose-50 font-bold text-xs"

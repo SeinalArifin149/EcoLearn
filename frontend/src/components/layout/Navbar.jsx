@@ -68,18 +68,11 @@ export default function Navbar() {
                 </div>
               </div>
             ) : (
-              <>
-                <Link to="/login">
-                  <Button variant="ghost" size="sm">
-                    Masuk
-                  </Button>
-                </Link>
-                <Link to="/register">
-                  <Button variant="amber" size="sm" icon={ArrowRight}>
-                    Mulai Belajar
-                  </Button>
-                </Link>
-              </>
+              <Link to="/login">
+                <Button variant="amber" size="sm" icon={ArrowRight}>
+                  Masuk & Mulai Belajar
+                </Button>
+              </Link>
             )}
           </div>
 
@@ -131,18 +124,11 @@ export default function Navbar() {
                 </button>
               </>
             ) : (
-              <>
-                <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
-                  <Button variant="outline" fullWidth>
-                    Masuk ke Akun
-                  </Button>
-                </Link>
-                <Link to="/register" onClick={() => setMobileMenuOpen(false)}>
-                  <Button variant="amber" fullWidth icon={ArrowRight}>
-                    Daftar & Mulai Belajar
-                  </Button>
-                </Link>
-              </>
+              <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
+                <Button variant="amber" fullWidth icon={ArrowRight}>
+                  Masuk & Mulai Belajar
+                </Button>
+              </Link>
             )}
           </div>
         </div>

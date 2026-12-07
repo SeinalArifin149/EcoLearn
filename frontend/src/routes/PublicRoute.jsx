@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import Loading from '../components/common/Loading';
 
 export default function PublicRoute() {
-  const { isAuthenticated, loading } = useAuth();
+  const { user, isAuthenticated, loading } = useAuth();
 
   if (loading) {
     return (
@@ -14,5 +14,9 @@ export default function PublicRoute() {
     );
   }
 
-  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <Outlet />;
+  if (!isAuthenticated) {
+    return <Outlet />;
+  }
+
+  return <Navigate to={user?.role === 'admin' ? '/admin' : '/dashboard'} replace />;
 }

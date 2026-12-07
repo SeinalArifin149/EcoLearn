@@ -1,72 +1,87 @@
 import { storageService } from './storageService';
-import { dummyUser, dummyAdmin } from '../data/userData';
 
 const AUTH_KEY = 'ecolearn_auth_user';
+const API_URL = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? '' : 'http://localhost:5000')
+).replace(/\/$/, '');
+
+async function request(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+      ...options,
+    });
+  } catch (cause) {
+    const error = new Error(
+      'Tidak dapat terhubung ke backend EcoLearn. Pastikan backend berjalan di port 5000 atau atur VITE_API_URL.',
+    );
+    error.cause = cause;
+    throw error;
+  }
+
+  if (response.status === 204) {
+    return null;
+  }
+
+  const body = await response.json();
+  if (!response.ok) {
+    const error = new Error(body.message || 'Permintaan autentikasi gagal.');
+    error.status = response.status;
+    throw error;
+  }
+
+  return body;
+}
+
+function saveUser(user) {
+  storageService.set(AUTH_KEY, user);
+  return user;
+}
 
 export const authService = {
-  login(identifier, password) {
-    // Simulasi login autentikasi dummy
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        if (identifier && password && password.length >= 6) {
-          const lowerId = identifier.toLowerCase();
-          const isAdmin = lowerId === 'admin' || lowerId === 'admin@ecolearn.id' || lowerId.includes('admin');
-
-          let user;
-          if (isAdmin) {
-            user = { ...dummyAdmin };
-          } else {
-            const savedUser = storageService.get(AUTH_KEY, null);
-            user = savedUser && (savedUser.email === identifier || savedUser.username === identifier)
-              ? savedUser
-              : { ...dummyUser, email: identifier.includes('@') ? identifier : `${identifier}@ecolearn.id`, username: identifier, role: 'student' };
-          }
-          
-          storageService.set(AUTH_KEY, user);
-          resolve(user);
-        } else {
-          reject(new Error('Email/Username atau password tidak valid (min 6 karakter)'));
-        }
-      }, 400);
+  async register({ name, username, email, password, role }) {
+    const response = await request('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, username, email, password, role }),
     });
+
+    return saveUser(response.user);
   },
 
-  switchUserRole(role = 'admin') {
-    const user = role === 'admin' ? { ...dummyAdmin } : { ...dummyUser, role: 'student' };
-    storageService.set(AUTH_KEY, user);
-    return user;
-  },
-
-  register(name, username, email, password) {
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        if (name && username && email && password && password.length >= 6) {
-          const newUser = {
-            ...dummyUser,
-            name,
-            username,
-            email,
-            level: 'Ekonom Pemula Level 1',
-            xp: 100,
-            completedMateri: 0,
-            totalMateri: 10,
-            totalExams: 10,
-            averageScore: 0,
-          };
-          storageService.set(AUTH_KEY, newUser);
-          resolve(newUser);
-        } else {
-          reject(new Error('Lengkapi seluruh formulir pendaftaran dengan benar.'));
-        }
-      }, 400);
+  async login(identifier, password) {
+    const response = await request('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, password }),
     });
+
+    return saveUser(response.user);
   },
 
-  getCurrentUser() {
-    return storageService.get(AUTH_KEY, null);
+  async getCurrentUser() {
+    try {
+      const response = await request('/api/auth/me');
+      return saveUser(response.user);
+    } catch (error) {
+      if (error.status === 401) {
+        storageService.remove(AUTH_KEY);
+        return null;
+      }
+
+      throw error;
+    }
   },
 
-  logout() {
-    storageService.remove(AUTH_KEY);
-  }
+  async logout() {
+    try {
+      await request('/api/auth/logout', { method: 'POST' });
+    } finally {
+      storageService.remove(AUTH_KEY);
+    }
+  },
 };

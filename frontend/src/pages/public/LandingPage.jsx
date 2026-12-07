@@ -105,14 +105,9 @@ export default function LandingPage() {
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
-                <Link to="/register" className="w-full sm:w-auto">
-                  <Button variant="amber" size="lg" fullWidth icon={Play} className="shadow-amber-500/30">
-                    Mulai Belajar Sekarang
-                  </Button>
-                </Link>
                 <Link to="/login" className="w-full sm:w-auto">
-                  <Button variant="primary" size="lg" fullWidth>
-                    Masuk ke Akun
+                  <Button variant="amber" size="lg" fullWidth icon={Play} className="shadow-amber-500/30">
+                    Masuk & Mulai Belajar
                   </Button>
                 </Link>
               </div>
@@ -230,11 +225,11 @@ export default function LandingPage() {
                 </div>
                 <h4 className="font-black text-lg">Mulai Sekarang</h4>
                 <p className="text-xs text-white/80">
-                  Daftar akun gratis dalam 30 detik dan mulai petualangan belajarmu.
+                  Masuk dengan akun yang telah disiapkan oleh administrator.
                 </p>
-                <Link to="/register" className="block pt-2">
+                <Link to="/login" className="block pt-2">
                   <Button variant="amber" fullWidth size="sm">
-                    Daftar Akun Baru
+                    Masuk
                   </Button>
                 </Link>
               </div>
@@ -332,17 +327,12 @@ export default function LandingPage() {
             Siap Menguasai Ilmu Ekonomi Bersama EcoLearn?
           </h2>
           <p className="text-sm sm:text-base font-medium text-slate-900/80 max-w-lg mx-auto">
-            Bergabunglah sekarang, taklukkan setiap bab materi, raih skor tinggi pada kuis, dan buktikan kemampuanmu!
+            Masuk ke EcoLearn untuk memulai pembelajaran dan mengakses kuis serta simulasi.
           </p>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/register">
-              <Button variant="primary" size="lg" className="shadow-lg">
-                Daftar Akun Gratis Sekarang
-              </Button>
-            </Link>
             <Link to="/login">
-              <Button variant="outline" size="lg">
-                Sudah Punya Akun? Masuk
+              <Button variant="primary" size="lg" className="shadow-lg">
+                Masuk untuk Belajar
               </Button>
             </Link>
           </div>

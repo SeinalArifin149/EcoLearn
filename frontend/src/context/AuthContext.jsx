@@ -8,11 +8,23 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const savedUser = authService.getCurrentUser();
-    if (savedUser) {
-      setUser(savedUser);
-    }
-    setLoading(false);
+    let active = true;
+
+    authService.getCurrentUser()
+      .then((currentUser) => {
+        if (active) setUser(currentUser);
+      })
+      .catch((error) => {
+        console.error('Gagal memulihkan sesi autentikasi:', error);
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const login = async (email, password) => {
@@ -21,21 +33,20 @@ export function AuthProvider({ children }) {
     return loggedInUser;
   };
 
-  const register = async (name, username, email, password) => {
-    const newUser = await authService.register(name, username, email, password);
-    setUser(newUser);
-    return newUser;
+  const register = async (account) => {
+    const registeredUser = await authService.register(account);
+    setUser(registeredUser);
+    return registeredUser;
   };
 
-  const logout = () => {
-    authService.logout();
-    setUser(null);
-  };
-
-  const switchRole = (role = 'admin') => {
-    const updated = authService.switchUserRole(role);
-    setUser(updated);
-    return updated;
+  const logout = async () => {
+    try {
+      await authService.logout();
+    } catch (error) {
+      console.error('Gagal mengakhiri sesi di server:', error);
+    } finally {
+      setUser(null);
+    }
   };
 
   return (
@@ -48,7 +59,6 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
-        switchRole,
       }}
     >
       {children}
