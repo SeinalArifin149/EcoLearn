@@ -195,7 +195,14 @@ test("login returns the database role and an HttpOnly session cookie", async () 
   assert.equal(response.status, 200);
   assert.equal(body.user.role, "admin");
   assert.equal(body.user.password_hash, undefined);
-  assert.match(response.headers.get("set-cookie"), /HttpOnly/i);
+  const sessionCookie = response.headers.get("set-cookie");
+  assert.match(sessionCookie, /HttpOnly/i);
+  if (process.env.NODE_ENV === "production") {
+    assert.match(sessionCookie, /Secure/i);
+    assert.match(sessionCookie, /SameSite=None/i);
+  } else {
+    assert.match(sessionCookie, /SameSite=Strict/i);
+  }
   assert.equal(response.headers.get("x-powered-by"), null);
 });
 
