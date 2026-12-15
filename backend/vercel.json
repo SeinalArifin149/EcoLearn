@@ -2,7 +2,7 @@
 {
   "version": 2,
   "functions": {
-    "api/[...path].js": {
+    "app.js": {
       "maxDuration": 30
     }
   }

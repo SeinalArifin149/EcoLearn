@@ -272,6 +272,7 @@ function createApp({
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean),
+  initializeOnRequest = false,
 } = {}) {
   const app = express();
   const secureCookie =
@@ -305,6 +306,11 @@ function createApp({
       },
     }),
   );
+  if (initializeOnRequest) {
+    app.use((_req, _res, next) => {
+      initializeBackend(database).then(() => next(), next);
+    });
+  }
   app.use(
     express.json({
       limit: "10kb",
@@ -887,15 +893,40 @@ async function seedInitialAccounts(database = db) {
   }
 }
 
-const app = createApp();
+let initialization = null;
 
-async function start() {
-  if (!process.env.JWT_SECRET || Buffer.byteLength(process.env.JWT_SECRET) < 32) {
-    throw new Error("JWT_SECRET wajib diisi dengan minimal 32 byte acak.");
+async function initializeBackend(database = db) {
+  if (!initialization) {
+    initialization = (async () => {
+      if (
+        !process.env.JWT_SECRET ||
+        Buffer.byteLength(process.env.JWT_SECRET, "utf8") < 32
+      ) {
+        throw new Error(
+          "JWT_SECRET wajib diisi dengan minimal 32 byte acak."
+        );
+      }
+
+      console.log("Memulai inisialisasi database...");
+      await initializeDatabase(database);
+      console.log("Inisialisasi database berhasil.");
+
+      console.log("Memulai seed akun awal...");
+      await seedInitialAccounts(database);
+      console.log("Seed akun awal selesai.");
+    })().catch((error) => {
+      initialization = null;
+      throw error;
+    });
   }
 
-  await initializeDatabase();
-  await seedInitialAccounts();
+  return initialization;
+}
+
+const app = createApp({ initializeOnRequest: true });
+
+async function start() {
+  await initializeBackend();
 
   const port = Number(process.env.PORT) || 5000;
   app.listen(port, () => {
@@ -915,58 +946,7 @@ if (require.main === module) {
   });
 }
 
-let initialization = null;
-
-async function initializeBackend() {
-  if (!initialization) {
-    initialization = (async () => {
-      if (
-        !process.env.JWT_SECRET ||
-        Buffer.byteLength(process.env.JWT_SECRET, "utf8") < 32
-      ) {
-        throw new Error(
-          "JWT_SECRET wajib diisi dengan minimal 32 byte acak."
-        );
-      }
-
-      console.log("Memulai inisialisasi database...");
-      await initializeDatabase();
-      console.log("Inisialisasi database berhasil.");
-
-      console.log("Memulai seed akun awal...");
-      await seedInitialAccounts();
-      console.log("Seed akun awal selesai.");
-    })().catch((error) => {
-      initialization = null;
-      throw error;
-    });
-  }
-
-  return initialization;
-}
-
-async function handler(req, res) {
-  try {
-    await initializeBackend();
-    return app(req, res);
-  } catch (error) {
-    console.error("EcoLearn Backend Initialization Error:", {
-      message: error.message,
-      code: error.code,
-      detail: error.detail,
-      stack: error.stack
-    });
-
-    if (!res.headersSent) {
-      return res.status(500).json({
-        success: false,
-        message: "Terjadi kesalahan saat menginisialisasi backend EcoLearn."
-      });
-    }
-  }
-}
-
-module.exports = Object.assign(handler, {
+module.exports = Object.assign(app, {
   app,
   createApp,
   initializeDatabase,
