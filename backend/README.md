@@ -34,7 +34,8 @@ API uses a different address. In development, Vite proxies `/api` requests to
 Deploy this repository as two Vercel projects:
 
 1. Create a project with **Root Directory** set to `backend` and **Framework
-   Preset** set to Other. Vercel serves the API through `api/[...path].js`.
+   Preset** set to Express. The exported Express app in `app.js` serves the
+   API routes through one Vercel Function.
 2. Add these backend environment variables in Vercel:
    - `DATABASE_URL`: the online PostgreSQL connection string.
    - `JWT_SECRET`: a random secret of at least 32 bytes.
